@@ -162,7 +162,11 @@ func _loop() -> void:
 	on_initial_sync.emit()
 
 	while _active:
-		if multiplayer.is_server():
+		# LOCAL PATCH (tdbr, not upstream as of netfox b4041afc): a client that
+		# drops/swaps its peer while this loop awaits sync_interval wakes with
+		# multiplayer_peer == null — is_server() and _send_ping.rpc_id() then both
+		# raise engine errors. Bail out before touching the missing peer.
+		if not multiplayer.has_multiplayer_peer() or multiplayer.is_server():
 			return stop()
 
 		var sample := NetworkClockSample.new()
